@@ -21,8 +21,8 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function homeFor(user: AuthUser | null) {
   if (!user) return "/login";
-  if (user.role === "super_admin") return "/super-admin/dashboard";
-  if (user.role === "admin") return "/admin/dashboard";
+  // Super admins use the Admin area here; their own console is a separate site.
+  if (user.role === "super_admin" || user.role === "admin") return "/admin/dashboard";
   if (user.role === "organizer") return "/organizer/dashboard";
   return user.profileCompleted ? "/app/dashboard" : "/app/profile/edit?onboarding=1";
 }

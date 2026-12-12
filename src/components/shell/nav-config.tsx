@@ -110,49 +110,12 @@ export const ADMIN_NAV: NavSection[] = [
   },
 ];
 
-export const SUPER_ADMIN_NAV: NavSection[] = [
-  {
-    items: [
-      { href: "/super-admin/dashboard", label: "Platform Overview", icon: i(LayoutDashboard) },
-      { href: "/super-admin/analytics", label: "Financial Analytics", icon: i(BadgeIndianRupee) },
-    ],
-  },
-  {
-    title: "Access",
-    items: [
-      { href: "/super-admin/admins", label: "Admins", icon: i(ShieldCheck) },
-      { href: "/super-admin/permissions", label: "Roles & Permissions", icon: i(KeyRound) },
-    ],
-  },
-  {
-    title: "Configuration",
-    items: [
-      { href: "/super-admin/settings", label: "Platform Settings", icon: i(Settings) },
-      { href: "/super-admin/payments", label: "Payment Gateway", icon: i(CreditCard) },
-      { href: "/super-admin/commissions", label: "Commission", icon: i(Percent) },
-    ],
-  },
-  {
-    title: "Security",
-    items: [
-      { href: "/super-admin/audit-logs", label: "Audit Logs", icon: i(FileClock) },
-      { href: "/super-admin/system-health", label: "System Health", icon: i(HeartPulse) },
-    ],
-  },
-  {
-    title: "Account",
-    items: [
-      { href: "/super-admin/notifications", label: "Notifications", icon: i(Bell) },
-      { href: "/super-admin/account", label: "Account & Security", icon: i(User) },
-    ],
-  },
-];
-
 export const WORKSPACES: { role: Role; label: string; href: string; icon: ReactNode }[] = [
   { role: "player", label: "Player", href: "/app/dashboard", icon: i(Gamepad2) },
   { role: "organizer", label: "Organizer", href: "/organizer/dashboard", icon: i(Trophy) },
   { role: "admin", label: "Admin", href: "/admin/dashboard", icon: i(Shield) },
-  { role: "super_admin", label: "Super Admin", href: "/super-admin/dashboard", icon: i(Activity) },
+  // The Super Admin console is a separate site.
+  { role: "super_admin", label: "Super Admin Console", href: process.env.NEXT_PUBLIC_SUPERADMIN_URL ?? "http://localhost:3001", icon: i(Activity) },
 ];
 
 /**
@@ -168,7 +131,6 @@ export const WORKSPACE_ACCESS: Record<Role, Role[]> = {
 
 /** Where a role's account pages (profile, settings, notifications) live. */
 export function accountLinks(role: Role) {
-  if (role === "super_admin") return { profile: null, settings: "/super-admin/account", notifications: "/super-admin/notifications" };
-  if (role === "admin") return { profile: null, settings: "/admin/account", notifications: "/admin/notifications" };
+  if (role === "admin" || role === "super_admin") return { profile: null, settings: "/admin/account", notifications: "/admin/notifications" };
   return { profile: "/app/profile", settings: "/app/settings", notifications: "/app/notifications" };
 }
