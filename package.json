@@ -1,0 +1,44 @@
+{
+  "name": "efootball-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build:shared": "tsc -p shared/tsconfig.json",
+    "postinstall": "npm run build:shared",
+    "dev": "npm run build:shared && next dev",
+    "build": "npm run build:shared && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.13",
+    "@kickoff/shared": "file:./shared",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.90.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
+    "recharts": "^3.11.3",
+    "socket.io-client": "^4.8.4",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7",
+    "typescript": "^5"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3"
+  },
+  "description": "KickOff Arena web app: eFootball community and tournament platform (Next.js)",
+  "engines": {
+    "node": ">=22"
+  }
+}
