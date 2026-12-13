@@ -10,7 +10,7 @@ import { z } from "zod";
 import { INDIAN_STATES } from "@kickoff/shared";
 import { errorMessage, patch, uploadImage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { PLATFORM_LABEL } from "@/lib/format";
+import { PLATFORM_LABEL, EFOOTBALL_ID_RE, formatEfootballId } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { Profile } from "@/lib/types";
 import { PageHeader } from "@/components/ui/data";
@@ -24,7 +24,7 @@ const schema = z.object({
   city: z.string().trim().max(60).optional(),
   phone: z.string().trim().regex(/^([6-9]\d{9})?$/, "Enter a valid 10-digit Indian mobile number").optional(),
   platform: z.string().min(1, "Select your platform"),
-  efootballId: z.string().trim().min(3, "Enter your in-game ID / username").max(40),
+  efootballId: z.string().trim().regex(EFOOTBALL_ID_RE, "Enter your eFootball ID like ABCD-123-456-789"),
   bio: z.string().max(500).optional(),
   experienceYears: z.string().regex(/^(\d{1,2})?$/, "0-40").optional(),
 });
@@ -61,14 +61,14 @@ export default function EditProfilePage() {
   const me = useApi<Profile & { phone?: string }>("/profiles/me");
   const [avatarUrl, setAvatar] = useState<string | undefined>();
   const [coverUrl, setCover] = useState<string | undefined>();
-  const { register, handleSubmit, reset, formState } = useForm<Form>({ resolver: zodResolver(schema) });
+  const { register, handleSubmit, reset, formState, setValue } = useForm<Form>({ resolver: zodResolver(schema) });
 
   useEffect(() => {
     const p = me.data;
     if (!p) return;
     reset({
       username: p.username, fullName: p.fullName ?? "", state: p.state ?? "", city: p.city ?? "", phone: p.phone ?? "",
-      platform: p.platform ?? "", efootballId: p.efootballId ?? "", bio: p.bio ?? "", experienceYears: p.experienceYears != null ? String(p.experienceYears) : "",
+      platform: p.platform ?? "", efootballId: formatEfootballId(p.efootballId ?? ""), bio: p.bio ?? "", experienceYears: p.experienceYears != null ? String(p.experienceYears) : "",
     });
     setAvatar(p.avatarUrl);
     setCover(p.coverUrl);
@@ -151,7 +151,7 @@ export default function EditProfilePage() {
                 {Object.entries(PLATFORM_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </Select>
             </Field>
-            <Field label="eFootball ID / in-game name" required error={e.efootballId?.message} htmlFor="efid"><Input id="efid" invalid={!!e.efootballId} {...register("efootballId")} /></Field>
+            <Field label="eFootball ID" required error={e.efootballId?.message} hint="Your eFootball user ID. Dashes are added automatically as you type." htmlFor="efid"><Input id="efid" placeholder="ABCD-123-456-789" maxLength={16} autoCapitalize="characters" autoComplete="off" spellCheck={false} className="font-mono tracking-wider" invalid={!!e.efootballId} {...register("efootballId", { onChange: (ev) => setValue("efootballId", formatEfootballId(ev.target.value), { shouldValidate: formState.isSubmitted }) })} /></Field>
             <Field label="Years playing" error={e.experienceYears?.message} htmlFor="exp"><Input id="exp" inputMode="numeric" maxLength={2} {...register("experienceYears")} /></Field>
           </div>
           <Field label="Bio" className="mt-4" error={e.bio?.message} htmlFor="bio"><Textarea id="bio" rows={3} maxLength={500} placeholder="Play style, favourite formation, when you're usually online…" {...register("bio")} /></Field>

@@ -91,3 +91,14 @@ export function initials(name?: string) {
     .map((w) => w[0]!.toUpperCase())
     .join("");
 }
+
+/** eFootball user ID, e.g. ASAA-034-952-825: 4 letters, then three groups of 3 digits. */
+export const EFOOTBALL_ID_RE = /^[A-Z]{4}-\d{3}-\d{3}-\d{3}$/;
+
+/** Formats free typing into the eFootball ID shape as the user types (uppercase, dashes added). */
+export function formatEfootballId(raw: string) {
+  const chars = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const letters = chars.slice(0, 4).replace(/[^A-Z]/g, "");
+  const digits = letters.length === 4 ? chars.slice(4).replace(/\D/g, "").slice(0, 9) : "";
+  return [letters, digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 9)].filter(Boolean).join("-");
+}
