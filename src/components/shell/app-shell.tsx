@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Bell, Check, ChevronDown, LogOut, Menu, Search, X } from "lucide-react";
+import { Bell, Check, ChevronDown, LifeBuoy, LogOut, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
@@ -61,6 +61,37 @@ function SidebarNav({ sections, onNavigate }: { sections: NavSection[]; onNaviga
         </div>
       ))}
     </nav>
+  );
+}
+
+/** Customer support, pinned to the bottom of the sidebar for players and organizers. */
+function SupportButton({ onNavigate }: { onNavigate?: () => void }) {
+  const { user } = useAuth();
+  const pathname = usePathname();
+  const canUse = user?.role === "player" || user?.role === "organizer";
+  const unread = useApi<{ count: number }>(canUse ? `/support/tickets/unread?p=${encodeURIComponent(pathname)}` : null);
+  if (!canUse) return null;
+  const active = isActive(pathname, "/app/support");
+  const n = unread.data?.count ?? 0;
+  return (
+    <div className="border-t border-line p-3">
+      <Link
+        href="/app/support"
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={clsx(
+          "group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-all duration-200",
+          active ? "border-accent/40 bg-accent-soft text-text" : "border-line-strong bg-surface-2 text-text-2 hover:border-accent/40 hover:text-text",
+        )}
+      >
+        <span className="inline-flex size-8 items-center justify-center rounded-lg bg-accent-soft text-accent transition-transform duration-200 group-hover:scale-110"><LifeBuoy className="size-4" /></span>
+        <span className="flex-1">
+          <span className="block font-medium text-text">Customer support</span>
+          <span className="block text-xs text-text-3">Ask us anything</span>
+        </span>
+        {n > 0 && <span className="rounded-full bg-accent px-1.5 py-0.5 text-[11px] font-bold text-bg tabular" aria-label={`${n} new replies`}>{n}</span>}
+      </Link>
+    </div>
   );
 }
 
@@ -304,6 +335,7 @@ export function AppShell({ sections, workspaceLabel, children, mobileTabs }: { s
           <span className="ml-auto rounded bg-surface-3 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-3">{workspaceLabel}</span>
         </div>
         <SidebarNav sections={sections} />
+        <SupportButton />
       </aside>
 
       {/* Mobile drawer */}
@@ -316,6 +348,7 @@ export function AppShell({ sections, workspaceLabel, children, mobileTabs }: { s
               <button onClick={() => setDrawer(false)} className="rounded-md p-1.5 text-text-3 hover:bg-surface-2" aria-label="Close menu"><X className="size-5" /></button>
             </div>
             <SidebarNav sections={sections} onNavigate={() => setDrawer(false)} />
+            <SupportButton onNavigate={() => setDrawer(false)} />
           </aside>
         </div>
       )}

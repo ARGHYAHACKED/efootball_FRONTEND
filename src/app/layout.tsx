@@ -6,6 +6,7 @@ import { AuthProvider } from "@/lib/auth";
 import { SocketProvider } from "@/lib/socket";
 import { MaintenanceBanner } from "@/components/shell/maintenance-banner";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
+import { SOCIAL_URLS } from "@/lib/social";
 import { jsonLd, SITE_ALT_NAMES, SITE_DESCRIPTION, SITE_DISAMBIGUATION, SITE_KEYWORDS, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -38,6 +39,7 @@ const SITE_LD = {
       areaServed: { "@type": "Country", name: "India" }, foundingLocation: { "@type": "Country", name: "India" },
       knowsAbout: ["eFootball", "eFootball tournaments", "esports", "ELO rating", "mobile esports in India"],
       audience: { "@type": "Audience", audienceType: "eFootball players and tournament organizers in India" },
+      ...(SOCIAL_URLS.length ? { sameAs: SOCIAL_URLS } : {}),
     },
     { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, alternateName: SITE_ALT_NAMES, url: SITE_URL, inLanguage: "en-IN", description: SITE_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#org` } },
   ],
