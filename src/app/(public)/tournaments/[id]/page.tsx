@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${t.name} · eFootball tournament`,
     description,
     alternates: { canonical: `/tournaments/${id}` },
-    openGraph: { type: "website", title: t.name, description, url: `/tournaments/${id}`, ...(t.bannerUrl ? { images: [t.bannerUrl] } : {}) },
+    openGraph: { type: "website", title: t.name, description, url: `/tournaments/${id}`, images: [t.bannerUrl ?? "/opengraph-image"] },
     twitter: { card: "summary_large_image", title: t.name, description },
   };
 }
