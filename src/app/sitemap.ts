@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import type { Paginated } from "@kickoff/shared";
 import { publicApi, SITE_URL } from "@/lib/site";
+import { POSTS } from "@/content/blog";
 
 interface T { _id: string; status: string; startDate?: string; createdAt?: string }
 interface P { username: string }
@@ -12,6 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/leaderboard`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/players`, changeFrequency: "daily", priority: 0.6 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.8 },
+    ...POSTS.map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, lastModified: p.date, changeFrequency: "monthly" as const, priority: 0.7 })),
   ];
   const [tournaments, players] = await Promise.all([
     publicApi<Paginated<T>>("/tournaments?limit=100"),

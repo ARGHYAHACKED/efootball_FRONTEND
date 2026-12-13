@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/tournaments", label: "Tournaments" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/players", label: "Players" },
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
 ];
 
@@ -69,7 +70,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         <Suspense fallback={<div className="flex justify-center py-24"><Spinner /></div>}>{children}</Suspense>
       </main>
       <footer className="border-t border-line">
-        <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <Logo />
             <p className="mt-3 max-w-sm text-sm text-text-3">
@@ -85,6 +86,15 @@ export function PublicShell({ children }: { children: ReactNode }) {
               <li><Link href="/tournaments" className="hover:text-accent">Tournaments</Link></li>
               <li><Link href="/leaderboard" className="hover:text-accent">Leaderboard</Link></li>
               <li><Link href="/players" className="hover:text-accent">Find players</Link></li>
+            </ul>
+          </div>
+          <div>
+            <div className="label-caps mb-3">Guides</div>
+            <ul className="space-y-2 text-sm text-text-2">
+              <li><Link href="/blog" className="hover:text-accent">eFootball blog</Link></li>
+              <li><Link href="/blog/efootball-tournaments-in-india-complete-guide" className="hover:text-accent">Tournament guide</Link></li>
+              <li><Link href="/blog/efootball-elo-rating-explained" className="hover:text-accent">ELO ranking explained</Link></li>
+              <li><Link href="/blog/efootball-tips-for-beginners" className="hover:text-accent">Tips for beginners</Link></li>
             </ul>
           </div>
           <div>

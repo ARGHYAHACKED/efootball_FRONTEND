@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/site";
+import { POSTS } from "@/content/blog";
 
 // A plain-text summary for AI assistants (the llms.txt convention).
 export function GET() {
@@ -23,6 +24,10 @@ eFootball players on mobile, PlayStation, Xbox and PC in India, and organizers w
 - [Players](${SITE_URL}/players): player directory
 - [About & fair play](${SITE_URL}/about): how results, disputes and payments work
 - [Join free](${SITE_URL}/register): create an account
+- [Blog](${SITE_URL}/blog): eFootball guides for players in India
+
+## Guides
+${POSTS.map((p) => `- [${p.title}](${SITE_URL}/blog/${p.slug}): ${p.description}`).join("\n")}
 
 ## Notes
 - KickOff Arena is an independent community platform and is not affiliated with KONAMI. eFootball is a trademark of KONAMI.
