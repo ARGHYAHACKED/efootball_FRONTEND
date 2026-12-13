@@ -3,8 +3,7 @@
 Next.js 16 + React 19 + Tailwind 4 frontend for the KickOff Arena eFootball community and tournament platform.
 It talks to the [backend API](https://github.com/ARGHYAHACKED/efootball_backend).
 
-> This repository is exported from the KickOff Arena monorepo (`scripts/export-frontend.mjs`).
-> Shared enums and types live in [`shared/`](shared/) and are installed as `@kickoff/shared` (built automatically on install).
+> Shared enums and types live in [`shared/`](shared/) and are installed as `@kickoff/shared` (built automatically on install). The same folder exists in all three repos: when you change it, copy the change to the other two.
 
 ## What's inside
 
