@@ -4,11 +4,12 @@ import clsx from "clsx";
 import { ArrowLeft, CheckCircle2, LifeBuoy, MessageSquarePlus, Send, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { errorMessage, post } from "@/lib/api";
 import { ago, date } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
+import { useSocketEvent } from "@/lib/socket";
 import { PageHeader } from "@/components/ui/data";
 import { EmptyState, ErrorState, Modal } from "@/components/ui/feedback";
 import { Avatar, Badge, Button, Card, Field, Input, Select, Skeleton, StatusBadge, Textarea } from "@/components/ui/primitives";
@@ -51,9 +52,31 @@ interface Ticket extends Omit<TicketSummary, "lastMessage"> {
   messages: TicketMessage[];
 }
 
+/** Socket event the API sends when a support request changes. */
+export const SUPPORT_UPDATED = "support:updated";
+
+/**
+ * Keep a support view fresh: reload at once when the API says a request changed,
+ * and every 20 s while the tab is visible in case the live connection is down.
+ */
+export function useSupportLive(reload: () => unknown, ticketId?: string) {
+  const ref = useRef(reload);
+  ref.current = reload;
+  useSocketEvent<{ ticketId?: string }>(SUPPORT_UPDATED, (p) => {
+    if (!ticketId || p?.ticketId === ticketId) void ref.current();
+  });
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === "visible") void ref.current(); };
+    const timer = setInterval(tick, 20_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
+  }, []);
+}
+
 /** List of the user's support requests, with a button to open a new one. */
 export function SupportListView() {
   const list = useApi<TicketSummary[]>("/support/tickets");
+  useSupportLive(list.reload);
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
@@ -156,6 +179,7 @@ function NewTicketModal({ open, onClose, onCreated }: { open: boolean; onClose: 
 /** One support conversation. */
 export function SupportThreadView({ id }: { id: string }) {
   const t = useApi<Ticket>(`/support/tickets/${id}`);
+  useSupportLive(t.reload, id);
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
 

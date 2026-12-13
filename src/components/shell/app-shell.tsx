@@ -14,6 +14,7 @@ import { useSocketEvent } from "@/lib/socket";
 import { ago } from "@/lib/format";
 import { Avatar, Spinner } from "@/components/ui/primitives";
 import { Logo } from "./logo";
+import { SUPPORT_UPDATED } from "@/components/views/support-view";
 import { WORKSPACES, WORKSPACE_ACCESS, accountLinks, type NavSection } from "./nav-config";
 
 interface NotificationItem {
@@ -70,6 +71,7 @@ function SupportButton({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const canUse = user?.role === "player" || user?.role === "organizer";
   const unread = useApi<{ count: number }>(canUse ? `/support/tickets/unread?p=${encodeURIComponent(pathname)}` : null);
+  useSocketEvent(SUPPORT_UPDATED, () => { if (canUse) void unread.reload(); });
   if (!canUse) return null;
   const active = isActive(pathname, "/app/support");
   const n = unread.data?.count ?? 0;
