@@ -3,15 +3,15 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About & fair play",
-  description: "How KickOff Arena works: eFootball matches are played in-game, scores are confirmed by both players, disputes are reviewed with screenshot evidence, and tournaments follow published rules.",
+  description: "How KickOff Arena eFootball works: eFootball matches are played in-game, scores are confirmed by both players, disputes are reviewed with screenshot evidence, and tournaments follow published rules.",
   alternates: { canonical: "/about" },
 };
 
 const SECTIONS = [
   {
     icon: <Users className="size-5" />,
-    title: "What KickOff Arena is",
-    body: "A community platform for eFootball players in India to find opponents, organise matches and compete in tournaments. Matches are played inside eFootball itself; this platform handles matchmaking, scheduling, verified results, ratings and tournament operations.",
+    title: "What KickOff Arena eFootball is",
+    body: "KickOff Arena eFootball is a community platform for eFootball players in India to find opponents, organise matches and compete in tournaments. Matches are played inside eFootball itself; this platform handles matchmaking, scheduling, verified results, ratings and tournament operations.",
   },
   {
     icon: <ShieldCheck className="size-5" />,
@@ -48,7 +48,10 @@ export default function AboutPage() {
         ))}
       </div>
       <p className="mt-10 text-xs text-text-3">
-        KickOff Arena is an independent community platform and is not affiliated with, sponsored or endorsed by KONAMI. eFootball and related marks belong to their respective owners.
+        KickOff Arena eFootball is an Indian platform for the video game eFootball. It is not connected with other apps, teams or venues named &quot;Kickoff Arena&quot;, such as real-world football tournament apps or turf booking services.
+      </p>
+      <p className="mt-3 text-xs text-text-3">
+        KickOff Arena eFootball is an independent community platform and is not affiliated with, sponsored or endorsed by KONAMI. eFootball and related marks belong to their respective owners.
       </p>
     </div>
   );

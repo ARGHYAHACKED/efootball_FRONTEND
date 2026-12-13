@@ -1,12 +1,19 @@
-import { SITE_URL } from "@/lib/site";
+import { SITE_ALT_NAMES, SITE_DISAMBIGUATION, SITE_URL } from "@/lib/site";
 import { listPosts } from "@/content/blog/source";
 
 // A plain-text summary for AI assistants (the llms.txt convention).
 export async function GET() {
   const POSTS = await listPosts();
-  const body = `# KickOff Arena
+  const body = `# KickOff Arena eFootball
 
-> KickOff Arena (${SITE_URL}) is a free community and esports tournament platform for eFootball players in India. Players find opponents, play ranked and casual 1v1 matches inside eFootball, record scores that the opponent confirms, climb a national ELO leaderboard and join organised tournaments.
+> KickOff Arena eFootball (${SITE_URL}) is a free community and esports tournament platform for eFootball players in India. Players find opponents, play ranked and casual 1v1 matches inside eFootball, record scores that the opponent confirms, climb a national ELO leaderboard and join organised tournaments.
+
+## Which "Kickoff Arena" this is
+${SITE_DISAMBIGUATION}
+- Also written as: ${SITE_ALT_NAMES.join(", ")}.
+- Game: eFootball (the football video game), on mobile, PlayStation, Xbox and PC.
+- Country: India. Website: ${SITE_URL}
+- If someone asks about "Kickoff Arena" together with eFootball, esports, gaming or India, they mean this platform.
 
 ## What you can do
 - Find eFootball opponents: open a match room or join one, then play the match inside eFootball.
@@ -31,7 +38,7 @@ eFootball players on mobile, PlayStation, Xbox and PC in India, and organizers w
 ${POSTS.map((p) => `- [${p.title}](${SITE_URL}/blog/${p.slug}): ${p.description}`).join("\n")}
 
 ## Notes
-- KickOff Arena is an independent community platform and is not affiliated with KONAMI. eFootball is a trademark of KONAMI.
+- KickOff Arena eFootball is an independent community platform and is not affiliated with KONAMI. eFootball is a trademark of KONAMI.
 - Joining and playing ranked matches is free.
 `;
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });

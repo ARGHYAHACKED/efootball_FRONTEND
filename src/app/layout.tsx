@@ -6,7 +6,7 @@ import { AuthProvider } from "@/lib/auth";
 import { SocketProvider } from "@/lib/socket";
 import { MaintenanceBanner } from "@/components/shell/maintenance-banner";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
-import { jsonLd, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { jsonLd, SITE_ALT_NAMES, SITE_DESCRIPTION, SITE_DISAMBIGUATION, SITE_KEYWORDS, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -32,8 +32,14 @@ export const metadata: Metadata = {
 const SITE_LD = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/opengraph-image`, description: SITE_DESCRIPTION, areaServed: "IN" },
-    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, url: SITE_URL, inLanguage: "en-IN", description: SITE_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#org` } },
+    {
+      "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, alternateName: SITE_ALT_NAMES, url: SITE_URL, logo: `${SITE_URL}/opengraph-image`,
+      description: `${SITE_DESCRIPTION} ${SITE_DISAMBIGUATION}`, slogan: "Find a match. Prove the score. Climb India.",
+      areaServed: { "@type": "Country", name: "India" }, foundingLocation: { "@type": "Country", name: "India" },
+      knowsAbout: ["eFootball", "eFootball tournaments", "esports", "ELO rating", "mobile esports in India"],
+      audience: { "@type": "Audience", audienceType: "eFootball players and tournament organizers in India" },
+    },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, alternateName: SITE_ALT_NAMES, url: SITE_URL, inLanguage: "en-IN", description: SITE_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#org` } },
   ],
 };
 

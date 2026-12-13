@@ -5,8 +5,12 @@ import { jsonLd } from "@/lib/site";
 
 const FAQ = [
   {
-    q: "What is KickOff Arena?",
-    a: "KickOff Arena is a free community and esports tournament platform for eFootball players in India. You can find opponents, play ranked 1v1 matches, record verified results, climb the national ELO leaderboard and join organised eFootball tournaments.",
+    q: "What is KickOff Arena eFootball?",
+    a: "KickOff Arena eFootball is a free community and esports tournament platform for eFootball players in India. You can find opponents, play ranked 1v1 matches, record verified results, climb the national ELO leaderboard and join organised eFootball tournaments.",
+  },
+  {
+    q: "Is KickOff Arena eFootball the same as other Kickoff Arena apps?",
+    a: "No. KickOff Arena eFootball is an Indian platform for the video game eFootball. It is not connected with other apps or venues called Kickoff Arena, such as real-world football team tournament apps or turf booking services.",
   },
   {
     q: "How do I join an eFootball tournament in India?",
@@ -62,7 +66,7 @@ export function HomeSeo() {
           <div className="label-caps mb-2">India&apos;s eFootball platform</div>
           <h2 className="max-w-3xl font-display text-3xl font-bold text-text sm:text-4xl">eFootball tournaments, ranked matches and a national leaderboard</h2>
           <p className="mt-4 max-w-3xl text-text-2">
-            KickOff Arena brings India&apos;s eFootball community together. Join free eFootball tournaments, play ranked 1v1 matches on mobile, PlayStation, Xbox or PC, and earn a place on the eFootball leaderboard with results your opponents verify.
+            KickOff Arena eFootball brings India&apos;s eFootball community together. Join free eFootball tournaments, play ranked 1v1 matches on mobile, PlayStation, Xbox or PC, and earn a place on the eFootball leaderboard with results your opponents verify.
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {FEATURES.map((f) => (

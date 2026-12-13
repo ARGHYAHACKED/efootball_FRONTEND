@@ -107,7 +107,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
             </ul>
           </div>
         </div>
-        <div className="border-t border-line py-4 text-center text-xs text-text-3">© KickOff Arena</div>
+        <div className="border-t border-line py-4 text-center text-xs text-text-3">© KickOff Arena eFootball · India&apos;s eFootball tournament platform</div>
       </footer>
     </div>
   );
