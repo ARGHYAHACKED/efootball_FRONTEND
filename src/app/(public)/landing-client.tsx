@@ -10,6 +10,7 @@ import { ButtonLink, Avatar, Skeleton } from "@/components/ui/primitives";
 import { TournamentCard } from "@/components/domain/cards";
 import { CountUp } from "@/components/ui/count-up";
 import { Reveal } from "@/components/ui/reveal";
+import { LiveRooms } from "@/components/home/live-rooms";
 
 interface Leader { _id: string; username: string; avatarUrl?: string; state?: string; elo: number; rank: number; winRate: number }
 
@@ -71,6 +72,8 @@ export function LandingClient() {
           </div>
         </div>
       </section>
+
+      <LiveRooms />
 
       <section className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

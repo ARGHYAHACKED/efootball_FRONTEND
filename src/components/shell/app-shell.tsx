@@ -380,6 +380,11 @@ export function AppShell({ sections, workspaceLabel, children, mobileTabs }: { s
               </Link>
             );
           })}
+          {/* Everything else in the sidebar (community, friends, notifications, profile, settings…) */}
+          <button onClick={() => setDrawer(true)} className="flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] text-text-3" aria-label="Open full menu">
+            <Menu className="size-5" />
+            More
+          </button>
         </nav>
       )}
     </div>

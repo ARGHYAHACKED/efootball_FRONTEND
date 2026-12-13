@@ -32,6 +32,7 @@ export function RoomCard({ room, href }: { room: Room; href: string }) {
       {room.description && <p className="mt-3 line-clamp-2 text-sm text-text-2">{room.description}</p>}
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         {official && <Badge tone="info">Official</Badge>}
+        {room.capacity === 2 && <Badge>1v1</Badge>}
         <Badge tone={room.matchType === "ranked" ? "accent" : "neutral"}>{humanize(room.matchType)}</Badge>
         <Badge>{PLATFORM_LABEL[room.platform] ?? room.platform}</Badge>
         {room.minElo ? <Badge tone="info">{room.minElo}+ ELO</Badge> : null}

@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Crown, Flame } from "lucide-react";
+import { Crown, Flame, Info } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { INDIAN_STATES, type Paginated } from "@kickoff/shared";
@@ -104,6 +104,7 @@ export function LeaderboardView({ profileHref }: { profileHref: (username: strin
           {periodic ? "ELO gained from confirmed ranked & tournament matches." : scope === "tournament" ? "Ranked by verified tournament titles." : "Only confirmed ranked & tournament matches affect ELO. Casual games are tracked separately."}
         </p>
       </div>
+      {scope === "overall" && !q && data.data && data.data.total === 0 ? <ExamplePreview /> : (
       <DataTable
         data={scope === "state" && !state ? [] : data.data}
         loading={data.loading}
@@ -117,6 +118,50 @@ export function LeaderboardView({ profileHref }: { profileHref: (username: strin
           description: scope === "state" && !state ? "See the top players from your state." : scope === "friends" ? "Add friends to compare ratings." : "Play ranked matches to appear here.",
         }}
       />
+      )}
+    </div>
+  );
+}
+
+/** Example rows shown only while nobody is ranked yet. Clearly marked: these are not real players. */
+const EXAMPLE_ROWS = [
+  { rank: 1, name: "Example player A", state: "Kerala", elo: 1248, record: "14-2-3", wr: 74 },
+  { rank: 2, name: "Example player B", state: "West Bengal", elo: 1193, record: "11-4-4", wr: 58 },
+  { rank: 3, name: "Example player C", state: "Maharashtra", elo: 1142, record: "9-3-5", wr: 53 },
+  { rank: 4, name: "Example player D", state: "Karnataka", elo: 1087, record: "7-2-6", wr: 47 },
+  { rank: 5, name: "Example player E", state: "Delhi", elo: 1031, record: "5-3-6", wr: 36 },
+];
+
+function ExamplePreview() {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-start gap-2.5 rounded-lg border border-info/30 bg-info-soft px-4 py-3 text-sm text-text-2">
+        <Info className="mt-0.5 size-4 shrink-0 text-info" />
+        <span><strong className="text-text">Example preview, not real players.</strong> This is how the ladder will look. Real rankings appear here after the first confirmed ranked match: open a ranked room to be the first.</span>
+      </div>
+      <div className="pointer-events-none select-none overflow-x-auto rounded-lg border border-dashed border-line-strong opacity-60" aria-label="Example leaderboard (not real players)">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-line bg-surface-2/60">
+              {["Rank", "Player", "ELO", "W-D-L", "Win rate"].map((h) => <th key={h} className="label-caps px-4 py-2.5 text-left font-semibold">{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {EXAMPLE_ROWS.map((r) => (
+              <tr key={r.rank} className="border-b border-line last:border-0">
+                <td className="px-4 py-3"><RankCell rank={r.rank} /></td>
+                <td className="px-4 py-3">
+                  <span className="block font-medium text-text">{r.name} <span className="ml-1 rounded bg-surface-3 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-text-3">Example</span></span>
+                  <span className="block text-xs text-text-3">{r.state}</span>
+                </td>
+                <td className="px-4 py-3 font-display text-base font-bold text-text tabular">{r.elo}</td>
+                <td className="px-4 py-3 tabular text-text-2">{r.record}</td>
+                <td className="px-4 py-3 tabular text-text-2">{r.wr}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
