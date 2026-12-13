@@ -1,9 +1,9 @@
 "use client";
 
-import { Copy, Crown, Eye, EyeOff, LogOut, Pencil, Play, Send, UserMinus, UserPlus, XCircle } from "lucide-react";
+import { BadgeCheck, Copy, Crown, Eye, EyeOff, LogOut, MessageSquare, Pencil, Play, Send, UserMinus, UserPlus, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SocketEvent } from "@kickoff/shared";
 import { del, errorMessage, get, patch, post } from "@/lib/api";
@@ -12,7 +12,8 @@ import { PLATFORM_LABEL, ago, humanize } from "@/lib/format";
 import { useApi, useDebounced } from "@/lib/hooks";
 import { useSocket, useSocketEvent } from "@/lib/socket";
 import type { Room } from "@/lib/types";
-import { ConfirmDialog, ErrorState, Modal } from "@/components/ui/feedback";
+import { ConfirmDialog, EmptyState, ErrorState, Modal } from "@/components/ui/feedback";
+import { isOfficialRoom } from "@/components/domain/cards";
 import { Avatar, Badge, Button, ButtonLink, Card, CardHeader, Field, Input, Skeleton, StatusBadge, Textarea } from "@/components/ui/primitives";
 
 function copy(text: string, label: string) {
@@ -61,6 +62,7 @@ export default function RoomPage() {
   const v = r.viewer ?? { isOwner: false, isParticipant: false, isInvited: false };
   const active = ["open", "full", "in_progress"].includes(r.status);
   const teams = r.capacity === 4 ? [0, 1] : null;
+  const official = isOfficialRoom(r);
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
@@ -72,10 +74,18 @@ export default function RoomPage() {
               <Badge tone={r.matchType === "ranked" ? "accent" : "neutral"}>{humanize(r.matchType)}</Badge>
               <Badge>{PLATFORM_LABEL[r.platform]}</Badge>
               <Badge>{r.visibility === "private" ? "Private" : "Public"}</Badge>
+              {official && <Badge tone="info">Official</Badge>}
               {r.minElo ? <Badge tone="info">{r.minElo}+ ELO</Badge> : null}
             </div>
             <h1 className="mt-3 font-display text-3xl font-bold text-text">{r.title}</h1>
-            <p className="mt-1 text-sm text-text-3">Hosted by {r.owner.username} · opened {ago(r.createdAt)}</p>
+            {official ? (
+              <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-text-3">
+                <BadgeCheck className="size-4 text-accent" aria-hidden />
+                Official room run by the KickOff Arena team · opened {ago(r.createdAt)}
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-text-3">Hosted by {r.owner.username} · opened {ago(r.createdAt)}</p>
+            )}
             {r.description && <p className="mt-3 whitespace-pre-wrap text-sm text-text-2">{r.description}</p>}
             {r.requirements && <p className="mt-2 text-xs text-text-3">Requirements: {r.requirements}</p>}
           </div>
@@ -124,10 +134,19 @@ export default function RoomPage() {
                   <div key={p.id} className="flex items-center gap-3 rounded-lg bg-surface-2 px-3 py-2.5">
                     <Avatar src={p.profile?.avatarUrl} name={p.username} size={36} />
                     <div className="min-w-0 flex-1">
-                      <Link href={`/players/${p.username}`} className="flex items-center gap-1.5 text-sm font-medium text-text hover:text-accent">
-                        {p.username}{p.isOwner && <Crown className="size-3.5 text-warning" aria-label="Host" />}{p.id === user?.id && <span className="text-xs text-text-3">(you)</span>}
-                      </Link>
-                      <div className="text-xs text-text-3">{p.profile?.elo ?? "—"} ELO{p.profile?.efootballId && v.isParticipant ? ` · ID ${p.profile.efootballId}` : ""}</div>
+                      {p.officialHost ? (
+                        <>
+                          <span className="flex items-center gap-1.5 text-sm font-medium text-text">{p.username}<Badge tone="info">Official host</Badge></span>
+                          <div className="text-xs text-text-3">KickOff Arena team account · not ranked</div>
+                        </>
+                      ) : (
+                        <>
+                          <Link href={`/players/${p.username}`} className="flex items-center gap-1.5 text-sm font-medium text-text hover:text-accent">
+                            {p.username}{p.isOwner && <Crown className="size-3.5 text-warning" aria-label="Host" />}{p.id === user?.id && <span className="text-xs text-text-3">(you)</span>}
+                          </Link>
+                          <div className="text-xs text-text-3">{p.profile?.elo ?? "—"} ELO{p.profile?.efootballId && v.isParticipant ? ` · ID ${p.profile.efootballId}` : ""}</div>
+                        </>
+                      )}
                     </div>
                     {v.isOwner && !p.isOwner && (r.status === "open" || r.status === "full") && (
                       <button onClick={() => setConfirm({ kick: p.id, name: p.username })} className="rounded-md p-1.5 text-text-3 hover:bg-danger-soft hover:text-danger" aria-label={`Remove ${p.username}`}><UserMinus className="size-4" /></button>
@@ -179,6 +198,7 @@ export default function RoomPage() {
               </div>
             </Card>
           )}
+          {(v.isParticipant || v.isOwner) && <RoomChat roomId={id} canWrite={["open", "full", "in_progress", "completed"].includes(r.status)} meId={user?.id} />}
           <Card>
             <CardHeader title="How it works" />
             <ol className="list-decimal space-y-1.5 pl-4 text-sm text-text-2">
@@ -187,6 +207,7 @@ export default function RoomPage() {
               <li>After the game, one player submits the final score.</li>
               <li>The opponent confirms it. {r.matchType === "ranked" ? "ELO updates on confirmation." : "Casual results don't affect ELO."}</li>
             </ol>
+            {official && <p className="mt-3 text-xs text-text-3">Official rooms are run by the KickOff Arena team to give you a game any time. They are always casual friendlies and never change your ELO.</p>}
           </Card>
         </div>
       </div>
@@ -280,5 +301,59 @@ function InviteDialog({ open, onClose, roomId }: { open: boolean; onClose: () =>
         ))}
       </div>
     </Modal>
+  );
+}
+
+interface ChatMessage { _id: string; body: string; createdAt: string; author?: { _id: string; username: string } }
+
+/** Chat between the people in this room. Only the host and joined players can read or write. */
+function RoomChat({ roomId, canWrite, meId }: { roomId: string; canWrite: boolean; meId?: string }) {
+  const chat = useApi<ChatMessage[]>(`/rooms/${roomId}/messages`);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  useSocketEvent<ChatMessage & { room: string }>(SocketEvent.ROOM_MESSAGE, (m) => {
+    if (m.room !== roomId) return;
+    chat.setData((list) => (list && !list.some((x) => x._id === m._id) ? [...list, m] : list));
+  });
+  useEffect(() => { endRef.current?.scrollIntoView({ block: "nearest" }); }, [chat.data?.length]);
+
+  const send = async () => {
+    if (!text.trim()) return;
+    setBusy(true);
+    try {
+      const m = await post<ChatMessage>(`/rooms/${roomId}/messages`, { body: text.trim() });
+      chat.setData((list) => (list && !list.some((x) => x._id === m._id) ? [...list, m] : list));
+      setText("");
+    } catch (err) { toast.error(errorMessage(err)); } finally { setBusy(false); }
+  };
+
+  return (
+    <Card>
+      <CardHeader title="Room chat" subtitle="Only people in this room can see these messages." />
+      <div className="max-h-72 space-y-2 overflow-y-auto">
+        {chat.error && !chat.data ? <ErrorState error={chat.error} onRetry={chat.reload} /> :
+          !chat.data ? <Skeleton className="h-20" /> :
+          chat.data.length === 0 ? <EmptyState compact icon={<MessageSquare className="size-5" />} title="No messages yet" description="Say hi and agree when to meet in eFootball." /> :
+          chat.data.map((m) => {
+            const mine = m.author?._id === meId;
+            return (
+              <div key={m._id} className={mine ? "flex justify-end" : "flex"}>
+                <div className={mine ? "max-w-[85%] rounded-2xl rounded-tr-sm bg-accent-soft/50 px-3 py-2" : "max-w-[85%] rounded-2xl rounded-tl-sm bg-surface-2 px-3 py-2"}>
+                  <div className="text-[11px] text-text-3">{mine ? "You" : m.author?.username ?? "player"} · {ago(m.createdAt)}</div>
+                  <p className="whitespace-pre-wrap break-words text-sm text-text">{m.body}</p>
+                </div>
+              </div>
+            );
+          })}
+        <div ref={endRef} />
+      </div>
+      {canWrite && (
+        <div className="mt-3 flex gap-2">
+          <Input value={text} maxLength={1000} placeholder="Message…" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void send(); } }} />
+          <Button loading={busy} disabled={!text.trim()} icon={<Send className="size-4" />} onClick={send} aria-label="Send message" />
+        </div>
+      )}
+    </Card>
   );
 }

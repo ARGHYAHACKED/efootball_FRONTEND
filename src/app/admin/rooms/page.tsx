@@ -21,7 +21,7 @@ function Rooms() {
   const q = useDebounced(search);
   const data = useApi<Paginated<Room>>(`/rooms/admin/all${qs({ status, search: q, page })}`);
   const columns: Column<Room>[] = [
-    { key: "t", header: "Room", cell: (r) => <span><span className="flex items-center gap-1.5 font-medium text-text">{r.visibility === "private" && <Lock className="size-3.5 text-warning" />}{r.title}</span><span className="block text-xs text-text-3">by {r.owner?.username}</span></span> },
+    { key: "t", header: "Room", cell: (r) => <span><span className="flex items-center gap-1.5 font-medium text-text">{r.visibility === "private" && <Lock className="size-3.5 text-warning" />}{r.title}</span><span className="block text-xs text-text-3">by {r.owner?.username}{r.hostAccount ? " · official host room" : ""}</span></span> },
     { key: "type", header: "Type", cell: (r) => `${humanize(r.matchType)} · ${PLATFORM_LABEL[r.platform]}` },
     { key: "p", header: "Players", cell: (r) => <span className="tabular">{r.participantCount}/{r.capacity}</span> },
     { key: "s", header: "Status", cell: (r) => <StatusBadge status={r.status} /> },

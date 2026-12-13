@@ -1,14 +1,18 @@
 "use client";
 
 import clsx from "clsx";
-import { CalendarDays, Clock, Coins, Gamepad2, Lock, Trophy, Users } from "lucide-react";
+import { BadgeCheck, CalendarDays, Clock, Coins, Gamepad2, Lock, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { FORMAT_LABEL, PLATFORM_LABEL, date, humanize, inr, until } from "@/lib/format";
 import type { Match, Profile, Room, Tournament } from "@/lib/types";
 import { Avatar, Badge, StatusBadge } from "@/components/ui/primitives";
 
+/** Rooms run by the platform's own host accounts, never presented as an ordinary player. */
+export const isOfficialRoom = (room: Pick<Room, "officialHost" | "hostAccount">) => Boolean(room.officialHost || room.hostAccount);
+
 export function RoomCard({ room, href }: { room: Room; href: string }) {
   const full = room.participantCount >= room.capacity;
+  const official = isOfficialRoom(room);
   return (
     <Link href={href} className="card card-hover group flex flex-col p-4">
       <div className="flex items-start justify-between gap-3">
@@ -17,12 +21,17 @@ export function RoomCard({ room, href }: { room: Room; href: string }) {
             {room.visibility === "private" && <Lock className="size-3.5 shrink-0 text-warning" aria-label="Private" />}
             <h3 className="truncate font-semibold text-text group-hover:text-accent">{room.title}</h3>
           </div>
-          <p className="mt-0.5 text-xs text-text-3">by {room.owner?.username}</p>
+          {official ? (
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-accent"><BadgeCheck className="size-3.5" aria-hidden />Official KickOff Arena room</p>
+          ) : (
+            <p className="mt-0.5 text-xs text-text-3">by {room.owner?.username}</p>
+          )}
         </div>
         <StatusBadge status={room.status} />
       </div>
       {room.description && <p className="mt-3 line-clamp-2 text-sm text-text-2">{room.description}</p>}
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+        {official && <Badge tone="info">Official</Badge>}
         <Badge tone={room.matchType === "ranked" ? "accent" : "neutral"}>{humanize(room.matchType)}</Badge>
         <Badge>{PLATFORM_LABEL[room.platform] ?? room.platform}</Badge>
         {room.minElo ? <Badge tone="info">{room.minElo}+ ELO</Badge> : null}

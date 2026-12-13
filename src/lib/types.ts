@@ -137,7 +137,10 @@ export interface Room {
   createdAt: string;
   /** When the room closes by itself if nobody joins. */
   expiresAt?: string;
-  participants?: { id: string; username: string; isOwner: boolean; team: number; joinedAt: string; profile?: { platform?: string; efootballId?: string; elo: number; avatarUrl?: string } }[];
+  /** Set on rooms run by an official KickOff Arena platform host account. */
+  hostAccount?: string;
+  officialHost?: boolean;
+  participants?: { id: string; username: string; isOwner: boolean; team: number; joinedAt: string; officialHost?: boolean; displayName?: string; profile?: { platform?: string; efootballId?: string; elo?: number; avatarUrl?: string } }[];
   viewer?: { isOwner: boolean; isParticipant: boolean; isInvited: boolean };
 }
 
