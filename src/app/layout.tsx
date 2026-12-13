@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { AuthProvider } from "@/lib/auth";
 import { SocketProvider } from "@/lib/socket";
 import { MaintenanceBanner } from "@/components/shell/maintenance-banner";
+import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { jsonLd, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={<BootScreen />}>
           <AuthProvider>
             <MaintenanceBanner />
+            <VisitTracker />
             <SocketProvider>{children}</SocketProvider>
           </AuthProvider>
         </Suspense>

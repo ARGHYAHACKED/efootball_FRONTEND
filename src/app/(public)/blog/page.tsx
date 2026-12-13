@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
-import { CATEGORIES, formatPostDate, POSTS, readMinutes } from "@/content/blog";
+import { CATEGORIES, formatPostDate, readMinutes } from "@/content/blog";
+import { listPosts } from "@/content/blog/source";
 import { jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const TITLE = "eFootball Blog: Tournament Guides, Rankings and Tips";
@@ -15,8 +16,11 @@ export const metadata: Metadata = {
   openGraph: { title: `${TITLE} · ${SITE_NAME}`, description: DESC, url: "/blog", images: ["/opengraph-image"] },
 };
 
-export default function BlogIndex() {
-  const [featured, ...rest] = POSTS;
+export default async function BlogIndex() {
+  const POSTS = await listPosts();
+  const pillar = POSTS.find((p) => p.slug === "efootball-tournaments-in-india-complete-guide") ?? POSTS[0];
+  const featured = pillar;
+  const rest = POSTS.filter((p) => p !== pillar);
   const ld = {
     "@context": "https://schema.org",
     "@type": "Blog",
@@ -61,7 +65,7 @@ export default function BlogIndex() {
                   <h3 className="text-lg font-semibold leading-snug text-text">{p.title}</h3>
                   <p className="mt-2 line-clamp-3 flex-1 text-sm text-text-2">{p.description}</p>
                   <div className="mt-4 flex items-center gap-3 text-xs text-text-3">
-                    <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{readMinutes(p)} min read</span>
+                    {p.body ? <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{readMinutes(p)} min read</span> : <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{p.category}</span>}
                     <span>{formatPostDate(p.date)}</span>
                   </div>
                 </Link>

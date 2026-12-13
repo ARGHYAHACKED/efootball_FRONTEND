@@ -1,8 +1,9 @@
 import { SITE_URL } from "@/lib/site";
-import { POSTS } from "@/content/blog";
+import { listPosts } from "@/content/blog/source";
 
 // A plain-text summary for AI assistants (the llms.txt convention).
-export function GET() {
+export async function GET() {
+  const POSTS = await listPosts();
   const body = `# KickOff Arena
 
 > KickOff Arena (${SITE_URL}) is a free community and esports tournament platform for eFootball players in India. Players find opponents, play ranked and casual 1v1 matches inside eFootball, record scores that the opponent confirms, climb a national ELO leaderboard and join organised tournaments.

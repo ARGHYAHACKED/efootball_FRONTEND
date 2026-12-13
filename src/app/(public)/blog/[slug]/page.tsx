@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock } from "lucide-react";
-import { formatPostDate, getPost, POSTS, readMinutes, relatedPosts } from "@/content/blog";
+import { formatPostDate, POSTS, readMinutes, relatedPosts } from "@/content/blog";
+import { findPost, listPosts } from "@/content/blog/source";
 import { headingsOf, Markdown, slugifyHeading } from "@/components/blog/markdown";
 import { ButtonLink } from "@/components/ui/primitives";
 import { jsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -14,7 +15,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = getPost((await params).slug);
+  const p = await findPost((await params).slug);
   if (!p) return { title: "Post not found", robots: { index: false } };
   const url = `/blog/${p.slug}`;
   return {
@@ -28,11 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BlogPostPage({ params }: Props) {
-  const p = getPost((await params).slug);
+  const p = await findPost((await params).slug);
   if (!p) notFound();
   const url = `${SITE_URL}/blog/${p.slug}`;
   const toc = headingsOf(p.body);
-  const related = relatedPosts(p);
+  const related = relatedPosts(p, await listPosts());
   const ld = [
     {
       "@context": "https://schema.org",
@@ -42,7 +43,7 @@ export default async function BlogPostPage({ params }: Props) {
       keywords: p.keywords.join(", "),
       articleSection: p.category,
       datePublished: p.date,
-      dateModified: p.date,
+      dateModified: p.updated ?? p.date,
       inLanguage: "en-IN",
       url,
       mainEntityOfPage: url,

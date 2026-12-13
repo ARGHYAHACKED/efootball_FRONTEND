@@ -19,9 +19,9 @@ export function readMinutes(p: BlogPost) {
 }
 
 /** Same category first, then posts sharing keywords. */
-export function relatedPosts(p: BlogPost, n = 3) {
+export function relatedPosts(p: BlogPost, pool: BlogPost[] = POSTS, n = 3) {
   const words = new Set(p.keywords.join(" ").toLowerCase().split(/\W+/).filter((w) => w.length > 3 && w !== "efootball"));
-  return POSTS.filter((o) => o.slug !== p.slug)
+  return pool.filter((o) => o.slug !== p.slug)
     .map((o) => ({ o, score: (o.category === p.category ? 3 : 0) + o.keywords.join(" ").toLowerCase().split(/\W+/).filter((w) => words.has(w)).length }))
     .sort((a, b) => b.score - a.score)
     .slice(0, n)
