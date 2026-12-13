@@ -1,7 +1,11 @@
 import { ShieldCheck, Scale, Wallet, Users } from "lucide-react";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "About & fair play" };
+export const metadata: Metadata = {
+  title: "About & fair play",
+  description: "How KickOff Arena works: eFootball matches are played in-game, scores are confirmed by both players, disputes are reviewed with screenshot evidence, and tournaments follow published rules.",
+  alternates: { canonical: "/about" },
+};
 
 const SECTIONS = [
   {

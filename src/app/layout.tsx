@@ -5,14 +5,35 @@ import { Toaster } from "sonner";
 import { AuthProvider } from "@/lib/auth";
 import { SocketProvider } from "@/lib/socket";
 import { MaintenanceBanner } from "@/components/shell/maintenance-banner";
+import { jsonLd, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const display = Rajdhani({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700"] });
 
 export const metadata: Metadata = {
-  title: { default: "KickOff Arena · eFootball tournaments & ranked matches in India", template: "%s · KickOff Arena" },
-  description: "Find eFootball opponents, climb India's ELO leaderboard and compete in verified tournaments.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME} · ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  applicationName: SITE_NAME,
+  category: "games",
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_IN", url: "/", title: `${SITE_NAME} · ${SITE_TAGLINE}`, description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image", title: `${SITE_NAME} · ${SITE_TAGLINE}`, description: SITE_DESCRIPTION },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined,
+  },
+};
+
+const SITE_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/opengraph-image`, description: SITE_DESCRIPTION, areaServed: "IN" },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, url: SITE_URL, inLanguage: "en-IN", description: SITE_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#org` } },
+  ],
 };
 
 export const viewport: Viewport = { themeColor: "#08090a" };
@@ -21,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" className={`${inter.variable} ${display.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">
-        {/* All app pages render client-side against the API, so the static shell is just this boot screen. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(SITE_LD)} />
         <Suspense fallback={<BootScreen />}>
           <AuthProvider>
             <MaintenanceBanner />

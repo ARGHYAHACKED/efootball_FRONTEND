@@ -97,7 +97,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
             </ul>
           </div>
         </div>
-        <div className="border-t border-line py-4 text-center text-xs text-text-3">© {new Date().getFullYear()} KickOff Arena</div>
+        <div className="border-t border-line py-4 text-center text-xs text-text-3">© KickOff Arena</div>
       </footer>
     </div>
   );

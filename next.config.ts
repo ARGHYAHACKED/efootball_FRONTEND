@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
       { source: "/uploads/:path*", destination: `${backend}/uploads/:path*` },
     ];
   },
+  // Private areas never belong in search results.
+  async headers() {
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return ["/app/:path*", "/admin/:path*", "/organizer/:path*", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email"].map((source) => ({ source, headers: noindex }));
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
