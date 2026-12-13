@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { CalendarDays, Coins, Gamepad2, Lock, Trophy, Users } from "lucide-react";
+import { CalendarDays, Clock, Coins, Gamepad2, Lock, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { FORMAT_LABEL, PLATFORM_LABEL, date, humanize, inr, until } from "@/lib/format";
 import type { Match, Profile, Room, Tournament } from "@/lib/types";
@@ -26,6 +26,11 @@ export function RoomCard({ room, href }: { room: Room; href: string }) {
         <Badge tone={room.matchType === "ranked" ? "accent" : "neutral"}>{humanize(room.matchType)}</Badge>
         <Badge>{PLATFORM_LABEL[room.platform] ?? room.platform}</Badge>
         {room.minElo ? <Badge tone="info">{room.minElo}+ ELO</Badge> : null}
+        {room.status === "open" && room.expiresAt && new Date(room.expiresAt).getTime() > Date.now() && (
+          <span className="flex items-center gap-1 text-xs text-text-3" title="The room closes by itself if nobody joins">
+            <Clock className="size-3.5" /> closes {until(room.expiresAt)}
+          </span>
+        )}
         <span className={clsx("ml-auto flex items-center gap-1 text-xs tabular", full ? "text-warning" : "text-text-2")}>
           <Users className="size-3.5" />
           {room.participantCount}/{room.capacity}
